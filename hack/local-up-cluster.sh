@@ -101,6 +101,8 @@ FEATURE_GATES=${FEATURE_GATES:-"AllAlpha=false"}
 EMULATED_VERSION=${EMULATED_VERSION:+kube=$EMULATED_VERSION}
 TOPOLOGY_MANAGER_POLICY=${TOPOLOGY_MANAGER_POLICY:-""}
 MEMORY_MANAGER_POLICY=${MEMORY_MANAGER_POLICY:-""}
+MEMORY_RESERVATION_POLICY=${MEMORY_RESERVATION_POLICY:-""}
+MEMORY_THROTTLING_FACTOR=${MEMORY_THROTTLING_FACTOR:-""}
 CPUMANAGER_POLICY=${CPUMANAGER_POLICY:-""}
 CPUMANAGER_RECONCILE_PERIOD=${CPUMANAGER_RECONCILE_PERIOD:-""}
 CPUMANAGER_POLICY_OPTIONS=${CPUMANAGER_POLICY_OPTIONS:-""}
@@ -216,6 +218,10 @@ function usage {
             echo "           CPUMANAGER_RECONCILE_PERIOD=\"5s\" \\"
             echo "           KUBELET_FLAGS=\"--kube-reserved=cpu=1,memory=4Gi --system-reserved=cpu=1,memory=1Gi --reserved-memory 0:memory=3Gi;1:memory=2148Mi --resolv-conf=/run/systemd/resolve/resolv.conf\" \\"
             echo "           hack/local-up-cluster.sh ( run with Topology, CPU, Memory Management policies alongside InPlacePodVerticalScalingExclusiveCPUs, extra flags for etcd and coredns)"
+            echo "Example 6: FEATURE_GATES=MemoryQoS=true,NodeMemoryReservationPolicy=true \\"
+            echo "           MEMORY_RESERVATION_POLICY=\"Soft\" \\"
+            echo "           MEMORY_THROTTLING_FACTOR=\"0.9\" \\"
+            echo "           hack/local-up-cluster.sh (run with the Soft memory reservation policy)"
             echo ""
             echo "-d         dry-run: prepare for running commands, then show their command lines instead of running them"
 }
@@ -1062,6 +1068,16 @@ EOF
       # memorymanager policy
       if [[ -n ${MEMORY_MANAGER_POLICY} ]]; then
         echo "memoryManagerPolicy: \"${MEMORY_MANAGER_POLICY}\""
+      fi
+
+      # memory reservation policy
+      if [[ -n ${MEMORY_RESERVATION_POLICY} ]]; then
+        echo "memoryReservationPolicy: \"${MEMORY_RESERVATION_POLICY}\""
+      fi
+
+      # memory throttling factor
+      if [[ -n ${MEMORY_THROTTLING_FACTOR} ]]; then
+        echo "memoryThrottlingFactor: ${MEMORY_THROTTLING_FACTOR}"
       fi
 
       # cpumanager policy
